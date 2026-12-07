@@ -99,3 +99,21 @@ body[data-focus="true"][data-view="doc"] #menu{display:none}
 @media(max-width:340px){.topnav{gap:7px}.topnav a{font-size:12px}.wordmark{font-size:22px}.top-inner{gap:4px 6px;padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 @media print{.home-search-section,.home-primary,.catalog-controls,.home-resume,#reading-mode,.home-start,.home-aside{display:none!important}.home-intro,.home-library,.part-columns{display:block}.home-title h1{font-size:26pt}.home-part summary{padding:5px 0}.home-part summary::after{display:none}}
+
+/* Persistent access to the reader's controls on narrow and focused layouts. */
+.mobile-actions{display:none;align-items:center;gap:5px}
+#toc-jump{display:none}
+body[data-focus="true"][data-view="doc"] .mobile-actions{display:flex}
+body[data-focus="true"][data-view="doc"] #toc-jump{display:inline-flex;align-items:center;justify-content:center}
+body[data-focus="true"][data-view="doc"] .inline-toc{border-bottom:1px solid var(--line);padding:0 0 16px;margin:0 0 22px}
+body[data-focus="true"][data-view="doc"] .inline-toc summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:36px}
+body[data-focus="true"][data-view="doc"] .inline-toc a{display:block;font-size:14px;padding:7px 0}
+body[data-focus="true"][data-view="doc"] .inline-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;color:var(--muted);font-size:12px;margin-top:10px}
+.doc-meta button{margin-left:0}
+.doc-meta #reading-mode{margin-left:auto}
+.body :is(h2,h3,h4,.paragraph-id){scroll-margin-top:12px}
+.inline-toc,.links-block{scroll-margin-top:12px}
+@media(max-width:1100px){body[data-view="doc"] .mobile-actions{display:flex}body[data-view="doc"] #toc-jump{display:inline-flex;align-items:center;justify-content:center}}
+@media(max-width:900px){body:not([data-view="home"]) .mobile-actions{display:flex}}
+@media(max-width:620px){.mobile-actions{grid-column:1;grid-row:2;gap:4px}.mobile-actions .mobile-only{border:1px solid var(--line);padding:0 7px;min-width:44px;min-height:44px;white-space:nowrap}.top-inner #global-search,body[data-focus="true"][data-view="doc"] #global-search{grid-column:2/4}.doc-meta #reading-mode{margin-left:0}.inline-tools{gap:10px}}
+@media print{.mobile-actions{display:none!important}}
