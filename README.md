@@ -1,53 +1,39 @@
-# Thoughts
+# Thoughts — Wiki edition
 
-읽기와 탐색을 위한 철학 아카이브. HTML/CSS/JavaScript 정적 사이트이며 콘텐츠는 Git 저장소에서 직접 수정합니다. 웹 편집기, 관리자 UI, 서버, 외부 라이브러리는 사용하지 않습니다.
-
-## 실행
-
-`index.html`을 브라우저에서 열거나 GitHub Pages에서 main / (root)를 배포합니다. 검색·필터는 브라우저에서 작동합니다.
+철학 저작을 원문 그대로 탐색하기 위한 읽기 전용 문헌 위키입니다. 웹에서 작성하거나 관리하는 기능은 없습니다. Markdown을 직접 수정한 뒤 빌드하여 `wiki-data.js`를 생성합니다.
 
 ## 구조
 
-- `index.html`: 공통 헤더와 푸터
-- `styles.css`: 목록 중심 레이아웃, 본문 타이포그래피, 모바일·인쇄·다크 모드
-- `archive.js`: 분류 및 기록 데이터
-- `app.js`: 색인, 검색, URL 상태, 본문 목차 및 열람
-- `favicon.svg`: 사이트 아이콘
+- `index.html` — 공통 화면
+- `wiki.css` — 반응형 편집 레이아웃 및 다크 모드
+- `wiki.js` — 문헌 트리, 목차, 색인, 검색, 상호 참조 및 열람 기능
+- `wiki-data.js` — 생성된 문헌 데이터. 공개 저장소에는 빈 스키마만 둡니다.
+- `build_wiki.py` — 정본 형식의 Markdown을 위키 데이터로 변환
+- `requirements.txt` — 빌드 의존성
 
-## 콘텐츠 등록
+## 로컬 열람 및 콘텐츠 갱신
 
-`archive.js`의 entries 배열에 기록 객체를 추가합니다. 아래는 형식 설명용 예시이며 실제 콘텐츠가 아닙니다.
+Python 3.10 이상에서 아래 명령을 실행합니다. `source.md`는 본인이 관리하는 원문 파일입니다. `source.md`는 공개 저장소에 커밋하지 마십시오.
 
-```js
-{
-  id: "unique-record-id",
-  category: "notes", // works | propositions | notes | questions
-  title: "기록 제목",
-  summary: "요약",
-  date: "YYYY-MM-DD",
-  version: "v1.0", // 선택
-  tags: ["주제"],
-  body: [
-    { type: "heading", text: "소제목" },
-    { type: "paragraph", text: "본문" },
-    { type: "quote", text: "인용문" },
-    { type: "list", items: ["항목 1", "항목 2"] }
-  ]
-}
+```sh
+python -m pip install -r requirements.txt
+python build_wiki.py source.md -o wiki-data.js
+python -m http.server 8000
 ```
 
-id는 고유하며 가급적 변경하지 않습니다. 날짜는 ISO 형식입니다. 본문은 HTML이 아닌 텍스트 블록으로 저장합니다. 목록과 본문 검색, 분류별 개수, 주제 색인, 목차가 자동 생성됩니다. 기록 링크는 `#/record/<id>`, 본문 절 링크는 `?section=section-<블록 인덱스>` 형식입니다. 블록 순서를 변경하면 절 링크가 달라질 수 있습니다. 검색과 필터 상태도 URL에 저장됩니다. Ctrl/⌘+K로 검색에 접근합니다.
+`http://localhost:8000/`을 브라우저에서 엽니다. 빌드된 사이트는 서버에서 별도 처리하지 않는 정적 HTML/CSS/JS이며, 일반 브라우저에서는 `index.html`을 직접 열어도 작동합니다. 브라우저의 파일 URL 정책에 따라 로컬 서버가 필요한 경우가 있습니다. 생성 데이터에는 원문 전체가 포함되므로 공개하려는 판본에 한하여 공개 저장소에 배포하십시오. 내부 정본의 소스와 생성된 데이터는 GitHub Pages에 올리지 않습니다.
 
-현재 공개 저장소이며 비공개 대화나 민감한 정보를 추가하지 않습니다.
+## 연결 규칙
 
-## 디자인 개정 v0.2
+- 부·장·부록·한문 명제·통합 모토는 원문의 제목과 순서에 따라 분리합니다.
+- 부록 G의 P01~P24 및 서문의 용어 정의를 별도 참조 항목으로도 열람할 수 있습니다. 새 명제를 집필하는 과정이 아닙니다.
+- `제35장 2–7절`, `§35.001`, `P17`, `부록 G` 등 원문에 명시된 참조를 연결합니다. 범위 참조의 본문 링크는 첫 대상이며, 하단 참조 목록에서 범위의 모든 대상을 열 수 있습니다. 대상 범위가 파악되지 않을 경우 장 단위로 연결됩니다.
+- 정확한 명제 문언이나 주요 용어의 동일한 출현은 별도의 연결 유형으로 표시합니다. 이는 두 개념의 동치나 논리적 의존 관계를 입증하지 않습니다.
+- 역링크에는 확인 가능한 원문 내 위치를 사용합니다. 동일 문언의 링크는 문헌당 첫 출현에 삽입합니다.
+- 장 식별자 `ch-27`, 문단 식별자 `p27-005`, 번호가 붙은 절 식별자 `s-07`은 원문 번호를 사용합니다. 예: `#/ch-27?at=p27-005`. 번호가 없는 절은 제목 기반입니다. 번호나 제목을 변경하면 해당 주소도 바뀔 수 있습니다.
+- 외부 링크와 Markdown의 표·인용·목록·강조는 안전하게 렌더링합니다. 원문의 HTML은 렌더링하지 않으며 알려진 문단 식별자만 변환합니다.
+- 변환기는 현재 첨부 정본의 구조를 대상으로 합니다. 임의의 Markdown 문서에서 동일한 분할이 보장되지 않습니다.
 
-홍보용 랜딩 화면, 장식 도형, 카드, 시스템 버전 표시를 제거하고 첫 화면을 실제 문헌 색인으로 변경했습니다. 문헌 목록과 읽기 화면에 명확한 계층을 둡니다. 참고 자료:
+## 배포
 
-- https://github.com/febbhav/signs-of-ai-design
-- https://www.nngroup.com/articles/cards-component/
-- https://www.nngroup.com/articles/table-of-contents/
-- https://plato.stanford.edu/contents.html
-- https://design-guide.publishing.service.gov.uk/patterns/search-filter/
-
-해시 라우팅 기반이므로 개별 문헌의 검색 엔진 최적화용 정적 HTML 생성은 아직 포함하지 않습니다.
+GitHub Pages를 `main` / `(root)`에서 배포할 수 있습니다. 현재 공개 저장소에는 내부 원문을 포함하지 않는 빈 데이터로 위키 열람 시스템만 배포합니다. 이전 v0.2 화면은 `legacy.html`에 보존합니다. 개별 문헌의 검색 엔진용 독립 HTML 생성은 아직 포함하지 않습니다.

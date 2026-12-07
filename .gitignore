@@ -1,0 +1,5 @@
+source.md
+private/
+*.local.md
+__pycache__/
+.venv/
