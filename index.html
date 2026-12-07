@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Thoughts — 독립적인 철학 기록 아카이브">
+<title>Thoughts — 사유의 기록</title>
+<link rel="stylesheet" href="./styles.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('thoughts-theme')||'light'}catch(e){}</script>
+<script defer src="./archive.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#/" aria-label="Thoughts 홈"><span class="brand-mark" aria-hidden="true">T.</span><span>thoughts<span class="brand-sub">A PHILOSOPHICAL ARCHIVE</span></span></a>
+<div class="nav-caption">ARCHIVE</div>
+<nav aria-label="아카이브 메뉴">
+<a class="nav-link" data-route="/" href="#/"><span class="nav-icon">⌂</span><span>개요</span><small>Overview</small></a>
+<a class="nav-link" data-route="/works" href="#/works"><span class="nav-icon">▤</span><span>저작</span><small>Works</small></a>
+<a class="nav-link" data-route="/propositions" href="#/propositions"><span class="nav-icon">◇</span><span>명제</span><small>Propositions</small></a>
+<a class="nav-link" data-route="/notes" href="#/notes"><span class="nav-icon">≡</span><span>사유 기록</span><small>Notes</small></a>
+<a class="nav-link" data-route="/questions" href="#/questions"><span class="nav-icon">?</span><span>미답</span><small>Questions</small></a>
+</nav>
+<div class="nav-caption secondary">REFERENCE</div>
+<nav aria-label="참조 메뉴">
+<a class="nav-link" data-route="/all" href="#/all"><span class="nav-icon">⌗</span><span>전체 색인</span><small>Index</small></a>
+<a class="nav-link" data-route="/about" href="#/about"><span class="nav-icon">ⓘ</span><span>아카이브 안내</span></a>
+</nav>
+<div class="sidebar-bottom"><div class="edition"><span class="status-dot"></span> ARCHIVE FRAMEWORK <span>01</span></div><button id="theme" class="theme-button" type="button" aria-label="테마 변경"><span id="theme-icon" aria-hidden="true">◐</span><span id="theme-text">다크 모드</span></button></div>
+</aside>
+<div class="overlay" id="overlay" hidden></div>
+<div class="workspace">
+<header class="topbar"><div class="crumb"><button class="icon-btn menu-btn" id="menu" aria-label="메뉴 열기" aria-controls="sidebar" aria-expanded="false">☰</button><a href="#/">Thoughts</a><span class="slash">/</span><span id="breadcrumb">Overview</span></div><button class="search-launch" id="search-launch" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><span>아카이브 검색</span><kbd>Ctrl K</kbd></button></header>
+<main id="main" tabindex="-1"></main>
+<footer class="site-footer"><span>THOUGHTS <span class="footer-dot">·</span> PHILOSOPHICAL ARCHIVE</span><span>DESIGN SYSTEM / V.01</span></footer>
+</div>
+</div>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="search-head"><div><p class="eyebrow">ARCHIVE SEARCH</p><h2 id="search-title">기록 검색</h2></div><button class="icon-btn" id="search-close" aria-label="검색 닫기">×</button></div><label class="sr-only" for="search-input">검색어</label><input id="search-input" type="search" autocomplete="off" placeholder="제목, 본문, 태그 검색…"><div id="search-results" class="search-results" aria-live="polite"></div><div class="dialog-footer">ESC 닫기 <span>THOUGHTS / INDEX</span></div></dialog>
+<div id="toast" role="status" class="toast" hidden></div>
+<noscript><p class="noscript">이 아카이브를 탐색하려면 JavaScript를 활성화해 주세요.</p></noscript>
+</body>
+</html>
