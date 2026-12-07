@@ -1,0 +1,60 @@
+{
+  "id": "/thoughts/",
+  "name": "Thoughts — 철학 아카이브",
+  "short_name": "Thoughts",
+  "description": "實·虛·知·愛와 철학적 명제를 탐구하는 문헌 아카이브",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "전체 색인",
+      "short_name": "색인",
+      "url": "./#/index"
+    },
+    {
+      "name": "독해를 위한 서문",
+      "short_name": "서문",
+      "url": "./#/preface"
+    },
+    {
+      "name": "핵심 명제",
+      "short_name": "명제",
+      "url": "./#/index?kind=proposition"
+    }
+  ],
+  "categories": [
+    "education",
+    "books",
+    "reference"
+  ]
+}
