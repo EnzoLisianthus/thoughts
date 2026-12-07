@@ -6,8 +6,10 @@ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="M
 const android=/Android/i.test(navigator.userAgent);
 const mac=/Mac/i.test(navigator.platform)&&!ios;
 let deferred=null,depth=0,installedThisVisit=false;
+const siteRoot=new URL(document.querySelector('meta[name="thoughts-root"]').content,location.href);
+function priorInApp(){try{const ref=new URL(document.referrer);return ref.origin===siteRoot.origin&&ref.pathname.startsWith(siteRoot.pathname)&&history.length>1}catch{return false}}
 const stateKey="thoughtsAppDepth";
-try{const existing=history.state?.[stateKey];depth=Number.isSafeInteger(existing)&&existing>=0?existing:0;history.replaceState({...history.state,[stateKey]:depth},"")}catch{}
+try{const existing=history.state?.[stateKey];depth=Number.isSafeInteger(existing)&&existing>=0?existing:priorInApp()?1:0;history.replaceState({...history.state,[stateKey]:depth},"")}catch{}
 function sync(){const isApp=standalone();root.dataset.app=String(isApp);button.hidden=isApp||installedThisVisit;back.hidden=!isApp||depth===0}
 function track(){try{const state=history.state?.[stateKey];if(Number.isSafeInteger(state)&&state>=0)depth=state;else{depth++;history.replaceState({...history.state,[stateKey]:depth},"")}}catch{}sync()}
 window.addEventListener("hashchange",track);

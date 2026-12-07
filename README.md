@@ -15,15 +15,16 @@
 
 ## 로컬 열람 및 콘텐츠 갱신
 
-Python 3.10 이상에서 아래 명령을 실행합니다. `source.md`는 본인이 관리하는 원문 파일입니다. `source.md`는 공개 저장소에 커밋하지 마십시오.
+Python 3.10 이상과 Node.js 18 이상에서 아래 명령을 실행합니다. `source.md`는 본인이 관리하는 원문 파일입니다. `source.md`는 공개 저장소에 커밋하지 마십시오.
 
 ```sh
 python -m pip install -r requirements.txt
 python build_wiki.py source.md -o wiki-data.js
+node build_site.cjs
 python -m http.server 8000
 ```
 
-`http://localhost:8000/`을 브라우저에서 엽니다. 빌드된 사이트는 서버에서 별도 처리하지 않는 정적 HTML/CSS/JS이며, 일반 브라우저에서는 `index.html`을 직접 열어도 작동합니다. 브라우저의 파일 URL 정책에 따라 로컬 서버가 필요한 경우가 있습니다. 생성 데이터에는 원문 전체가 포함되므로 공개하려는 판본에 한하여 공개 저장소에 배포하십시오. 원문 파일 자체는 로컬에서 관리하며, 공개할 판본의 생성 데이터만 저장소에 반영합니다.
+`http://localhost:8000/`을 브라우저에서 엽니다. 빌드된 사이트는 서버에서 별도 처리하지 않는 정적 HTML/CSS/JS이며, 디렉터리 URL을 사용하므로 로컬 HTTP 서버에서 열람합니다. 생성 데이터에는 원문 전체가 포함되므로 공개하려는 판본에 한하여 공개 저장소에 배포하십시오. 원문 파일 자체는 로컬에서 관리하며, 공개할 판본의 생성 데이터만 저장소에 반영합니다.
 
 ## 연결 규칙
 
@@ -38,7 +39,7 @@ python -m http.server 8000
 
 ## 배포
 
-GitHub Pages를 `main` / `(root)`에서 배포할 수 있습니다. 현재 공개 저장소에는 전체 생성 위키 데이터가 포함됩니다. 이전 v0.2 화면은 `legacy.html`에 보존합니다. 개별 문헌의 검색 엔진용 독립 HTML 생성은 아직 포함하지 않습니다.
+GitHub Pages를 `main` / `(root)`에서 배포할 수 있습니다. 현재 공개 저장소에는 전체 생성 위키 데이터가 포함됩니다. 이전 v0.2 화면은 `legacy.html`에 보존합니다. 개별 문헌은 read/<id>/index.html로 생성됩니다.
 
 ## v0.4 — 홈 및 접근성
 
@@ -51,3 +52,7 @@ GitHub Pages를 `main` / `(root)`에서 배포할 수 있습니다. 현재 공�
 - `install.js`, `install.css`: 설치 안내, 지원 브라우저의 설치 창, 독립 실행 뒤로 가기, 시스템 테마 색상 및 안전 영역 대응.
 
 Safari에서는 공유 → 홈 화면에 추가 → 웹 앱으로 열기, Chrome/Edge에서는 앱 설치 메뉴를 사용합니다. 이미 설치한 아이콘은 OS 캐시에 따라 다시 추가해야 갱신될 수 있습니다. 이 버전은 온라인 열람용입니다. 별도의 서비스 워커 캐시를 도입하지 않아 문헌 개정 시 오래된 자체 캐시가 남지 않도록 했습니다. 브라우저 자체 캐시는 별도로 적용됩니다.
+
+## v0.6 — SEO Edition
+
+`wiki-data.js`를 갱신한 뒤 `node build_site.cjs`로 홈, 색인, 소개, 개별 문헌과 `sitemap.xml`을 생성하고 함께 커밋합니다. `site-template.txt`와 `home.js`가 공통 화면의 원본입니다. 생성 HTML을 직접 수정하지 마십시오. 기존 `#/ch-35?at=p35-001` 링크는 `/read/ch-35/#p35-001`로 연결됩니다. 본문·문헌 링크는 JavaScript 없이도 열람 가능합니다. 검색과 열람 설정은 JavaScript가 필요합니다. Search Console에는 URL 접두어 `https://enzolisianthus.github.io/thoughts/`를 등록하고 `sitemap.xml`을 제출합니다. 프로젝트 저장소는 호스트 루트 robots.txt를 제어하지 않습니다. 검색 순위나 색인은 보장되지 않습니다. 도메인 변경은 `node build_site.cjs https://example.org/`로 재생성하십시오.

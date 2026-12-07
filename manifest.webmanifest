@@ -39,17 +39,17 @@
     {
       "name": "전체 색인",
       "short_name": "색인",
-      "url": "./#/index"
+      "url": "./index/"
     },
     {
       "name": "독해를 위한 서문",
       "short_name": "서문",
-      "url": "./#/preface"
+      "url": "./read/preface/"
     },
     {
       "name": "핵심 명제",
       "short_name": "명제",
-      "url": "./#/index?kind=proposition"
+      "url": "./index/?kind=proposition"
     }
   ],
   "categories": [
