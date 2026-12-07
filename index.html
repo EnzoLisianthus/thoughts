@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Thoughts</title><meta name="description" content="철학 문헌과 명제를 탐색하는 개인 아카이브">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('thoughts-theme')==='dark'?'dark':'light'}catch{}</script>
-<link rel="stylesheet" href="wiki.css"><script defer src="wiki-data.js"></script><script defer src="wiki.js"></script>
+<link rel="stylesheet" href="wiki.css"><link rel="stylesheet" href="access.css"><script defer src="wiki-data.js"></script><script defer src="home.js"></script><script defer src="wiki.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="top"><div class="top-inner"><a href="#/" class="wordmark">thoughts</a><button id="menu" class="plain mobile-only" aria-expanded="false" aria-controls="left">목록</button><nav class="topnav" aria-label="주 메뉴"><a href="#/index">색인</a><a href="#/about">소개</a></nav><form id="global-search" role="search"><label class="sr" for="query">문헌 검색</label><input id="query" type="search" placeholder="문헌, 명제, 문단 검색" autocomplete="off"><button type="submit">검색</button></form><button id="theme" class="plain theme" aria-label="다크 모드">◐</button></div></header>
-<div class="layout"><aside id="left" class="left" aria-label="문헌 탐색"></aside><main id="main" tabindex="-1"></main><aside id="right" class="right" aria-label="본문 목차"></aside></div>
-<footer class="footer"><a href="#/">thoughts</a><span>철학 아카이브</span><a href="https://github.com/EnzoLisianthus/thoughts" target="_blank" rel="noopener noreferrer">GitHub</a></footer><div id="toast" role="status" hidden></div>
+<header class="top"><div class="top-inner"><a href="#/" class="wordmark">thoughts</a><button id="menu" class="plain mobile-only" aria-expanded="false" aria-controls="left">목록</button><nav class="topnav" aria-label="주 메뉴"><a href="#/">홈</a><a href="#/index">색인</a><a href="#/about">소개</a></nav><form id="global-search" role="search" aria-label="전체 문헌 검색"><label class="sr" for="query">문헌 검색</label><input id="query" type="search" placeholder="문헌, 명제, 문단 검색" autocomplete="off"><button type="submit">검색</button></form><button id="theme" class="plain theme" type="button" aria-label="다크 모드" title="화면 테마 변경">◐</button></div></header>
+<div class="layout"><nav id="left" class="left" aria-label="문헌 탐색" tabindex="-1"></nav><main id="main" tabindex="-1"></main><aside id="right" class="right" aria-label="본문 목차"></aside></div>
+<footer class="footer"><a href="#/">thoughts</a><span>철학 아카이브</span><a href="https://github.com/EnzoLisianthus/thoughts" target="_blank" rel="noopener noreferrer">GitHub</a></footer><div id="toast" role="status" hidden></div><div id="page-status" class="sr" role="status" aria-live="polite"></div>
 <noscript>이 사이트의 문헌 탐색에는 JavaScript가 필요합니다.</noscript>
 </body></html>
