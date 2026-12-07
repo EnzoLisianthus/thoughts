@@ -56,3 +56,5 @@ Safari에서는 공유 → 홈 화면에 추가 → 웹 앱으로 열기, Chrome
 ## v0.6 — SEO Edition
 
 `wiki-data.js`를 갱신한 뒤 `node build_site.cjs`로 홈, 색인, 소개, 개별 문헌과 `sitemap.xml`을 생성하고 함께 커밋합니다. `site-template.txt`와 `home.js`가 공통 화면의 원본입니다. 생성 HTML을 직접 수정하지 마십시오. 기존 `#/ch-35?at=p35-001` 링크는 `/read/ch-35/#p35-001`로 연결됩니다. 본문·문헌 링크는 JavaScript 없이도 열람 가능합니다. 검색과 열람 설정은 JavaScript가 필요합니다. Search Console에는 URL 접두어 `https://enzolisianthus.github.io/thoughts/`를 등록하고 `sitemap.xml`을 제출합니다. 프로젝트 저장소는 호스트 루트 robots.txt를 제어하지 않습니다. 검색 순위나 색인은 보장되지 않습니다. 도메인 변경은 `node build_site.cjs https://example.org/`로 재생성하십시오.
+
+`node build_site.cjs --check` validates generated files, canonical addresses, structured data and internal links/anchors without rewriting files.
