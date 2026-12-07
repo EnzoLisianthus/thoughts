@@ -1,34 +1,32 @@
 # Thoughts
 
-독립적인 철학 아카이브를 위한 정적 웹사이트입니다. 현재 단계는 **Phase 01 — System & Design**이며 실제 철학 저작이나 대화 기록은 포함하지 않습니다.
+읽기와 탐색을 위한 철학 아카이브. HTML/CSS/JavaScript 정적 사이트이며 콘텐츠는 Git 저장소에서 직접 수정합니다. 웹 편집기, 관리자 UI, 서버, 외부 라이브러리는 사용하지 않습니다.
 
 ## 실행
 
-별도 설치나 빌드 없이 `index.html`을 브라우저에서 열 수 있습니다.
-GitHub Pages를 이용하려면 저장소 Settings → Pages → Build and deployment에서 Deploy from a branch, main, /(root)를 선택합니다. 배포 완료 후 표시되는 사이트 주소를 이용합니다.
+`index.html`을 브라우저에서 열거나 GitHub Pages에서 main / (root)를 배포합니다. 검색·필터는 브라우저에서 작동합니다.
 
-## 파일 구조
+## 구조
 
-| 파일 | 역할 |
-| --- | --- |
-| index.html | 공통 레이아웃, 탐색 메뉴, 검색 대화상자 |
-| styles.css | 반응형 편집 디자인, 테마, 타이포그래피, 컴포넌트 |
-| archive.js | 구획 및 콘텐츠 데이터 |
-| app.js | 해시 라우팅, 검색, 태그 필터, 정렬, 열람 화면 |
+- `index.html`: 공통 헤더와 푸터
+- `styles.css`: 목록 중심 레이아웃, 본문 타이포그래피, 모바일·인쇄·다크 모드
+- `archive.js`: 분류 및 기록 데이터
+- `app.js`: 색인, 검색, URL 상태, 본문 목차 및 열람
+- `favicon.svg`: 사이트 아이콘
 
 ## 콘텐츠 등록
 
-`archive.js`의 `entries` 배열만 수정하면 목록, 최근 기록, 구획별 개수, 검색과 개별 열람 화면에 자동 반영됩니다. 아래는 데이터 형식 설명용 예시이며 실제 기록이 아닙니다.
+`archive.js`의 entries 배열에 기록 객체를 추가합니다. 아래는 형식 설명용 예시이며 실제 콘텐츠가 아닙니다.
 
 ```js
 {
   id: "unique-record-id",
   category: "notes", // works | propositions | notes | questions
   title: "기록 제목",
-  summary: "짧은 요약",
+  summary: "요약",
   date: "YYYY-MM-DD",
   version: "v1.0", // 선택
-  tags: ["태그"],
+  tags: ["주제"],
   body: [
     { type: "heading", text: "소제목" },
     { type: "paragraph", text: "본문" },
@@ -38,17 +36,18 @@ GitHub Pages를 이용하려면 저장소 Settings → Pages → Build and deplo
 }
 ```
 
-- id는 변경되지 않는 고유 식별자(영문 소문자, 숫자, 하이픈 권장)입니다.
-- category는 네 구획 중 하나여야 합니다.
-- date는 날짜순 정렬을 위해 ISO 형식(YYYY-MM-DD)을 사용합니다.
-- 본문은 HTML이 아닌 텍스트 블록으로 저장하고 화면에서는 이스케이프해 표시합니다.
-- 개별 주소는 `#/record/<id>` 형식입니다.
-- 현재 저장소는 공개되어 있으므로 비공개 대화나 민감한 정보는 등록하지 않습니다.
+id는 고유하며 가급적 변경하지 않습니다. 날짜는 ISO 형식입니다. 본문은 HTML이 아닌 텍스트 블록으로 저장합니다. 목록과 본문 검색, 분류별 개수, 주제 색인, 목차가 자동 생성됩니다. 기록 링크는 `#/record/<id>`, 본문 절 링크는 `?section=section-<블록 인덱스>` 형식입니다. 블록 순서를 변경하면 절 링크가 달라질 수 있습니다. 검색과 필터 상태도 URL에 저장됩니다. Ctrl/⌘+K로 검색에 접근합니다.
 
-## 디자인 원칙
+현재 공개 저장소이며 비공개 대화나 민감한 정보를 추가하지 않습니다.
 
-따뜻한 백색 배경, 절제된 녹회색 포인트, 명조 계열 제목과 산세리프 인터페이스, 얇은 구분선, 여백 중심의 편집형 레이아웃을 사용합니다. 외부 라이브러리, 외부 폰트 요청, 서버 또는 분석 추적 도구에 의존하지 않습니다. 다크 모드는 기기 브라우저에 저장되며 모바일에서는 메뉴가 접힙니다.
+## 디자인 개정 v0.2
 
-## 현재 범위
+홍보용 랜딩 화면, 장식 도형, 카드, 시스템 버전 표시를 제거하고 첫 화면을 실제 문헌 색인으로 변경했습니다. 문헌 목록과 읽기 화면에 명확한 계층을 둡니다. 참고 자료:
 
-콘텐츠는 의도적으로 비어 있습니다. 검색·목록·열람 구조를 먼저 마련하고 이후 실제 자료 등록 단계에서 내용을 추가할 수 있습니다. 서버 기반 인증, CMS, 전문 검색 인덱싱, 별도 SEO용 정적 문서 생성은 포함하지 않습니다.
+- https://github.com/febbhav/signs-of-ai-design
+- https://www.nngroup.com/articles/cards-component/
+- https://www.nngroup.com/articles/table-of-contents/
+- https://plato.stanford.edu/contents.html
+- https://design-guide.publishing.service.gov.uk/patterns/search-filter/
+
+해시 라우팅 기반이므로 개별 문헌의 검색 엔진 최적화용 정적 HTML 생성은 아직 포함하지 않습니다.

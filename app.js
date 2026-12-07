@@ -1,89 +1,82 @@
 (() => {
 "use strict";
-const archive=window.THOUGHTS_ARCHIVE;
-const categories=archive.categories, entries=archive.entries;
-const main=document.querySelector("#main"), dialog=document.querySelector("#search-dialog");
-const $=(id)=>document.getElementById(id);
-const esc=(value)=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cat=(id)=>categories.find(c=>c.id===id);
-const number=(n)=>String(n).padStart(2,"0");
-const recordURL=(e)=>"#/record/"+encodeURIComponent(e.id);
-const searchable=(e)=>[e.title,e.summary,e.date,e.version,cat(e.category)?.title,cat(e.category)?.english,...(e.tags||[]),...(e.body||[]).flatMap(b=>[b.text,...(b.items||[])])].join(" ").normalize("NFKC").toLocaleLowerCase();
-const matches=(e,q)=>q.normalize("NFKC").trim().toLocaleLowerCase().split(/\s+/).every(t=>searchable(e).includes(t));
-const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""));
-const empty=(title,desc)=>'<div class="empty"><span class="empty-symbol" aria-hidden="true">◇</span><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p></div>';
-const sectionHead=(en,ko,extra="")=>'<div class="section-heading"><div><p class="eyebrow">'+esc(en)+'</p><h2>'+esc(ko)+'</h2></div>'+extra+'</div>';
-const pageHeader=(en,ko,desc)=>'<header class="page-header"><p class="eyebrow">'+esc(en)+'</p><h1>'+esc(ko)+'</h1><p>'+esc(desc)+'</p></header>';
+const archive=window.THOUGHTS_ARCHIVE, categories=archive.categories, entries=archive.entries;
+const $=id=>document.getElementById(id), main=$("main");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cat=id=>categories.find(c=>c.id===id), recordURL=e=>"#/record/"+encodeURIComponent(e.id);
+const norm=v=>String(v??"").normalize("NFKC").toLocaleLowerCase();
+const searchText=e=>norm([e.title,e.summary,e.date,e.version,cat(e.category)?.title,cat(e.category)?.english,...(e.tags||[]),...(e.body||[]).flatMap(b=>[b.text,...(b.items||[])])].join(" "));
+const matches=(e,q)=>norm(q).trim().split(/\s+/).every(t=>searchText(e).includes(t));
+const byDate=(a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(a.title).localeCompare(String(b.title),"ko");
+const tagsFor=pool=>[...new Set(pool.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b,"ko"));
+const routeURL=(path,params={})=>{const q=new URLSearchParams();Object.entries(params).forEach(([k,v])=>{if(v&&!(k==="sort"&&v==="new"))q.set(k,v)});return "#"+path+(q.size?"?"+q.toString():"")};
+const tagURL=t=>routeURL("/all",{tag:t});
+function empty(title,desc){return '<div class="empty"><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p></div>'}
+function nav(path,tag){
+ const all=path==="/"||path==="/all";
+ return '<aside class="archive-nav"><h2>분류</h2><nav class="category-list" aria-label="기록 분류">'+[{id:"all",title:"전체 기록"},...categories].map(c=>{const active=c.id==="all"?all:path==="/"+c.id;const count=c.id==="all"?entries.length:entries.filter(e=>e.category===c.id).length;return '<a class="category-link'+(active?' active':'')+'" '+(active?'aria-current="page" ':'')+'href="'+(c.id==="all"?"#/all":"#/"+encodeURIComponent(c.id))+'"><span class="category-name">'+esc(c.title)+'</span><span class="category-count">'+count+'</span></a>'}).join("")+'</nav>'+ (tagsFor(entries).length?'<nav class="nav-tags" aria-label="주제"><h2>주제</h2>'+tagsFor(entries).map(t=>'<a '+(tag===t?'class="active" aria-current="true" ':'')+'href="'+esc(tagURL(t))+'">'+esc(t)+'</a>').join("")+'</nav>':'')+'</aside>';
+}
 function record(e){
  const c=cat(e.category);
- return '<a class="record" href="'+recordURL(e)+'"><span class="record-date">'+esc(e.date||"—")+'</span><div><h3>'+esc(e.title)+'</h3>'+(e.summary?'<p>'+esc(e.summary)+'</p>':'')+'<div class="record-meta">'+(c?'<span class="tag category">'+esc(c.title)+'</span>':'')+(e.version?'<span class="tag">'+esc(e.version)+'</span>':'')+(e.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'</div></div><span class="record-arrow" aria-hidden="true">↗</span></a>';
+ return '<article class="record"><div><h2 class="record-title"><a href="'+recordURL(e)+'">'+esc(e.title)+'</a></h2>'+(e.summary?'<p class="record-summary">'+esc(e.summary)+'</p>':'')+'<div class="record-meta">'+(c?'<a href="#/'+encodeURIComponent(c.id)+'">'+esc(c.title)+'</a>':'')+(e.version?'<span>'+esc(e.version)+'</span>':'')+(e.tags||[]).map(t=>'<a href="'+esc(tagURL(t))+'">#'+esc(t)+'</a>').join("")+'</div></div><time class="record-date" datetime="'+esc(e.date||"")+'">'+esc(e.date||"")+'</time></article>';
 }
-function overview(){
- main.innerHTML='<section class="hero"><div class="hero-text"><p class="eyebrow">An independent philosophical archive</p><h1>Thoughts<span>.</span></h1><p class="hero-sub">사유의 기록</p><p class="hero-desc">철학적 저작과 명제, 탐구의 과정과 아직 답하지 않은 의문을 한곳에 모으는 독립 아카이브입니다.</p><div class="hero-actions"><a class="primary" href="#/all">아카이브 탐색 <span aria-hidden="true">↗</span></a><a class="outline" href="#/about">아카이브 안내</a></div></div><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width=".65"><circle cx="140" cy="140" r="118"/><circle cx="140" cy="140" r="93" stroke-dasharray="2 5"/><circle cx="140" cy="140" r="64"/><path d="M140 6V274M6 140H274M56 56L224 224M56 224L224 56" opacity=".55"/><path d="M140 22L258 140L140 258L22 140Z" opacity=".6"/><circle cx="140" cy="22" r="3" fill="currentColor"/><circle cx="258" cy="140" r="2" fill="currentColor"/><circle cx="140" cy="258" r="2" fill="currentColor"/><circle cx="22" cy="140" r="2" fill="currentColor"/></g><g fill="currentColor" font-size="8" font-family="monospace"><text x="148" y="17">01</text><text x="247" y="132">02</text><text x="148" y="271">03</text><text x="9" y="132">04</text></g></svg><span class="art-char">思</span><span class="art-label">FIG. 01 / THE ARCHIVE</span></div></section><section class="section">'+sectionHead("Collections","아카이브 구획",'<a class="text-link" href="#/all">전체 색인 ↗</a>')+'<div class="collections">'+categories.map((c,i)=>'<a class="collection" href="#/'+c.id+'"><div class="collection-top"><span>0'+(i+1)+' / COLLECTION</span><span class="collection-symbol" aria-hidden="true">'+esc(c.symbol)+'</span></div><h3>'+esc(c.title)+'<small>'+esc(c.english)+'</small></h3><p>'+esc(c.description)+'</p><div class="collection-bottom"><span>'+number(entries.filter(e=>e.category===c.id).length)+' RECORDS</span><b aria-hidden="true">↗</b></div></a>').join("")+'</div></section><div class="overview-lower"><section class="section">'+sectionHead("Recent records","최근 기록",'<a class="text-link" href="#/all">모든 기록 ↗</a>')+(entries.length?'<div class="records">'+[...entries].sort(byDate).slice(0,3).map(record).join("")+'</div>':empty("아직 등록된 기록이 없습니다","콘텐츠가 추가되면 이곳에 최신 기록이 표시됩니다."))+'</section><section class="section">'+sectionHead("Archive information","아카이브 정보")+'<div class="archive-meta"><div class="meta-row"><span>전체 기록</span><strong>'+number(entries.length)+'</strong></div><div class="meta-row"><span>구획</span><strong>'+number(categories.length)+'</strong></div><div class="meta-row"><span>시스템 버전</span><strong>'+esc(archive.version)+'</strong></div><div class="meta-row"><span>구축 상태</span><strong>FRAMEWORK</strong></div></div></section></div>';
-}
-function listing(id){
- const c=cat(id), pool=entries.filter(e=>!c||e.category===id);
- const tags=[...new Set(pool.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b,"ko"));
- main.innerHTML=pageHeader(c?c.english:"Complete index",c?c.title:"전체 색인",c?c.description:"아카이브에 등록된 모든 기록을 검색하고 분류별로 탐색할 수 있습니다.")+'<div class="filterbar"><input id="filter-query" type="search" aria-label="기록 검색" placeholder="이 구획에서 검색…">'+(!c?'<select id="filter-category" aria-label="구획"><option value="">전체 구획</option>'+categories.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join("")+'</select>':'')+'<select id="filter-tag" aria-label="태그"><option value="">모든 태그</option>'+tags.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("")+'</select><select id="filter-sort" aria-label="정렬"><option value="new">최신순</option><option value="old">오래된순</option><option value="title">제목순</option></select><span id="record-count" class="count" aria-live="polite"></span></div><div id="records" class="records"></div>';
- function update(){
-  const q=$("filter-query").value, category=$("filter-category")?.value||"", tag=$("filter-tag").value, sort=$("filter-sort").value;
-  const found=pool.filter(e=>(!category||e.category===category)&&(!tag||(e.tags||[]).includes(tag))&&matches(e,q));
-  found.sort(sort==="title"?(a,b)=>String(a.title).localeCompare(String(b.title),"ko"):sort==="old"?(a,b)=>byDate(b,a):byDate);
-  $("record-count").textContent=number(found.length)+" RECORDS";
-  $("records").innerHTML=found.length?found.map(record).join(""):empty(pool.length?"일치하는 기록이 없습니다":"아직 등록된 기록이 없습니다",pool.length?"검색어나 필터 조건을 변경해 주세요.":"이 구획의 기록은 이후 콘텐츠 등록 단계에서 추가됩니다.");
+function listing(path,params){
+ const c=cat(path.slice(1)), pool=entries.filter(e=>!c||e.category===c.id), tags=tagsFor(pool);
+ const title=c?c.title:"아카이브", desc=c?c.description:"철학 저작과 명제, 사유의 과정과 아직 답하지 않은 의문을 기록합니다.";
+ main.innerHTML='<div class="archive-layout">'+nav(path,params.get("tag"))+'<section class="archive-content" aria-labelledby="page-title"><h1 id="page-title" class="page-title">'+esc(title)+'</h1><p class="page-description">'+esc(desc)+'</p><form class="search-form" id="search-form" role="search"><label class="sr-only" for="filter-query">기록 검색</label><input id="filter-query" class="search-field" type="search" placeholder="제목, 본문, 주제 검색" autocomplete="off"><button class="search-submit" type="submit">검색</button></form><div class="filterbar"><div class="result-info"><span id="record-count" class="result-count" aria-live="polite"></span><span id="result-query" class="result-query"></span><button id="reset" class="reset" type="button" hidden>초기화</button></div><div class="filters"><label class="sr-only" for="filter-tag">주제</label><select id="filter-tag" '+(tags.length?'':'hidden')+'><option value="">모든 주제</option>'+tags.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join("")+'</select><label class="sr-only" for="filter-sort">정렬</label><select id="filter-sort"><option value="new">최신순</option><option value="old">오래된순</option><option value="title">제목순</option></select></div></div><div id="records" class="records"></div></section></div>';
+ const input=$("filter-query"), tag=$("filter-tag"), sort=$("filter-sort");
+ input.value=params.get("q")||"";tag.value=tags.includes(params.get("tag"))?params.get("tag"):"";sort.value=["new","old","title"].includes(params.get("sort"))?params.get("sort"):"new";
+ function update(sync){
+  const q=input.value.trim(), t=tag.value, s=sort.value;
+  const found=pool.filter(e=>(!t||(e.tags||[]).includes(t))&&matches(e,q));
+  found.sort(s==="title"?(a,b)=>String(a.title).localeCompare(String(b.title),"ko"):s==="old"?(a,b)=>byDate(b,a):byDate);
+  $("record-count").textContent=found.length+"개의 기록";$("result-query").textContent=[q?'“'+q+'”':"",t?'#'+t:""].filter(Boolean).join(" · ");
+  $("reset").hidden=!(q||t||s!=="new");
+  $("records").innerHTML=found.length?found.map(record).join(""):empty(pool.length?"일치하는 기록이 없습니다.":"등록된 기록이 없습니다.",pool.length?"검색어 또는 주제 조건을 변경해 보세요.":"");
+  document.querySelectorAll(".nav-tags a").forEach(a=>{const active=a.getAttribute("href")===tagURL(t)&&!!t;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")});
+  if(sync)history.replaceState(null,"",routeURL(path,{q,tag:t,sort:s}));
  }
- $("filter-query").addEventListener("input",update);
- ["filter-category","filter-tag","filter-sort"].forEach(x=>$(x)?.addEventListener("change",update));update();
+ $("search-form").addEventListener("submit",e=>{e.preventDefault();update(true)});
+ input.addEventListener("input",()=>update(true));tag.addEventListener("change",()=>update(true));sort.addEventListener("change",()=>update(true));
+ $("reset").addEventListener("click",()=>{input.value="";tag.value="";sort.value="new";update(true);input.focus()});
+ update(false);
 }
-function about(){
- main.innerHTML=pageHeader("About the archive","아카이브 안내","Thoughts의 구조와 이용 방법입니다.")+'<div class="about-layout"><h2>구획과 색인</h2><p>저작, 명제, 사유 기록, 미답의 네 구획으로 기록을 분류합니다. 전체 색인에서는 구획과 태그에 관계없이 모든 기록을 탐색할 수 있습니다.</p><h2>탐색과 열람</h2><p>검색창은 제목, 요약, 본문 및 태그를 대상으로 검색합니다. 각 기록은 고유 주소를 가지며, 개별 열람 페이지에서 링크를 복사할 수 있습니다.</p><h2>구축 단계</h2><p>현재는 정보 구조와 시각 체계를 구축한 초기 버전입니다. 철학 본문, 인용 및 실제 기록은 아직 등록되지 않았습니다.</p><div class="archive-meta"><div class="meta-row"><span>시스템 버전</span><strong>'+esc(archive.version)+'</strong></div><div class="meta-row"><span>소스 저장소</span><a class="text-link" href="https://github.com/EnzoLisianthus/thoughts" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></div></div>';
-}
-function block(b){
+function block(b,i){
  const t=esc(b.text);
- switch(b.type){
- case "heading":return "<h2>"+t+"</h2>";
- case "quote":return "<blockquote>"+t+"</blockquote>";
- case "list":return "<ul>"+(b.items||[]).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";
- default:return "<p>"+t+"</p>";
- }
+ switch(b.type){case "heading":return '<h2 id="section-'+i+'">'+t+'</h2>';case "quote":return "<blockquote>"+t+"</blockquote>";case "list":return "<ul>"+(b.items||[]).map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>";default:return "<p>"+t+"</p>"}
 }
 let toastTimer;
 function toast(msg){$("toast").textContent=msg;$("toast").hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,2500)}
-function reader(id){
+function reader(id,params){
  const e=entries.find(x=>x.id===id);
- if(!e){main.innerHTML=pageHeader("Not found","기록을 찾을 수 없습니다","기록이 아직 등록되지 않았거나 주소가 변경되었습니다.")+'<div class="section"><a class="outline" href="#/all">전체 색인으로 돌아가기</a></div>';return}
- const c=cat(e.category);
- main.innerHTML='<article class="reader"><a class="back" href="#/'+(c?.id||"all")+'">← '+esc(c?.title||"전체 색인")+'</a><p class="eyebrow">'+esc(c?.english||"Record")+'</p><h1>'+esc(e.title)+'</h1>'+(e.summary?'<p class="reader-summary">'+esc(e.summary)+'</p>':'')+'<div class="reader-meta"><time datetime="'+esc(e.date||"")+'">'+esc(e.date||"—")+'</time>'+(e.version?'<span class="tag">'+esc(e.version)+'</span>':'')+(e.tags||[]).map(t=>'<span class="tag">'+esc(t)+'</span>').join("")+'<button class="outline" id="copy-link">링크 복사</button></div><div class="article-body">'+((e.body||[]).length?e.body.map(block).join(""):empty("본문이 아직 등록되지 않았습니다","기록의 메타데이터만 표시하고 있습니다."))+'</div></article>';
+ if(!e){notFound("기록을 찾을 수 없습니다.");return}
+ const c=cat(e.category), body=e.body||[], headings=body.map((b,i)=>({...b,i})).filter(b=>b.type==="heading");
+ const siblings=entries.filter(x=>x.category===e.category).sort(byDate), idx=siblings.findIndex(x=>x.id===e.id), prev=siblings[idx+1], next=siblings[idx-1];
+ main.innerHTML='<div class="reader-layout"><article class="reader"><header class="reader-header"><a class="back" href="#/'+(c?encodeURIComponent(c.id):"all")+'">← '+esc(c?.title||"전체 기록")+'</a><div class="reader-category">'+esc(c?.title||"기록")+'</div><h1>'+esc(e.title)+'</h1>'+(e.summary?'<p class="reader-summary">'+esc(e.summary)+'</p>':'')+'<div class="reader-meta"><time datetime="'+esc(e.date||"")+'">'+esc(e.date||"")+'</time>'+(e.version?'<span>'+esc(e.version)+'</span>':'')+(e.tags||[]).map(t=>'<a href="'+esc(tagURL(t))+'">#'+esc(t)+'</a>').join("")+'<button class="copy-link" id="copy-link" type="button">링크 복사</button></div></header><div id="article-body" class="article-body">'+(body.length?body.map(block).join(""):empty("본문이 없습니다.",""))+'</div><nav class="reader-end" aria-label="이전 및 다음 기록">'+(prev?'<a href="'+recordURL(prev)+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a href="'+recordURL(next)+'">'+esc(next.title)+' →</a>':'')+'</nav></article><aside class="reader-aside"><div class="reader-tools"><span>글자 크기</span><button class="text-button" id="font-down" type="button" aria-label="글자 크기 줄이기">−</button><button class="text-button" id="font-up" type="button" aria-label="글자 크기 늘리기">+</button><button class="text-button" id="print" type="button">인쇄</button></div>'+(headings.length?'<nav aria-label="본문 목차"><h2>목차</h2><ol class="toc-list">'+headings.map(b=>'<li><a data-section="section-'+b.i+'" href="'+esc(routeURL("/record/"+encodeURIComponent(e.id),{section:"section-"+b.i}))+'">'+esc(b.text)+'</a></li>').join("")+'</ol></nav>':'')+'</aside></div>';
+ let font=18;try{font=Number(localStorage.getItem("thoughts-reader-size"))||18}catch{}font=Math.min(24,Math.max(15,font));
+ function setFont(n){font=Math.max(15,Math.min(24,n));$("article-body").style.setProperty("--reader-size",font+"px");$("font-down").disabled=font<=15;$("font-up").disabled=font>=24;try{localStorage.setItem("thoughts-reader-size",String(font))}catch{}}
+ setFont(font);$("font-down").addEventListener("click",()=>setFont(font-1));$("font-up").addEventListener("click",()=>setFont(font+1));$("print").addEventListener("click",()=>window.print());
  $("copy-link").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);toast("링크를 복사했습니다.")}catch{window.prompt("링크를 복사해 주세요.",location.href)}});
+ document.querySelectorAll("[data-section]").forEach(a=>a.addEventListener("click",ev=>{ev.preventDefault();history.replaceState(null,"",a.getAttribute("href"));$(a.dataset.section)?.scrollIntoView({block:"start"})}));
+ const section=params.get("section");if(/^section-\d+$/.test(section||""))requestAnimationFrame(()=>$(section)?.scrollIntoView({block:"start"}));
 }
+function about(){main.innerHTML='<article class="about"><h1>Thoughts</h1><p>철학 저작과 명제, 사유의 과정, 미답의 의문을 보존하는 개인 아카이브입니다.</p><h2>기록의 구성</h2><ul>'+categories.map(c=>'<li><a href="#/'+encodeURIComponent(c.id)+'">'+esc(c.title)+'</a> — '+esc(c.description)+'</li>').join("")+'</ul><h2>열람</h2><p>전체 색인에서 제목과 본문을 검색하거나 분류 및 주제로 기록을 탐색할 수 있습니다. 개별 기록의 링크를 복사하여 다시 열람하거나 인용할 수 있습니다.</p></article>'}
+function notFound(msg){main.innerHTML='<article class="about"><h1>'+esc(msg)+'</h1><p><a href="#/all">전체 기록으로 돌아가기</a></p></article>'}
 function route(){
- let path=location.hash.slice(1)||"/";if(!path.startsWith("/"))path="/";
- const c=cat(path.slice(1));let crumb="Overview", active=path, title="사유의 기록";
- if(path.startsWith("/record/")){let id="";try{id=decodeURIComponent(path.slice(8))}catch{}const e=entries.find(x=>x.id===id);active=e?"/"+e.category:"/all";crumb=e?.title||"Record";title=crumb;reader(id)}
- else if(path==="/"){overview()}
- else if(c||path==="/all"){listing(c?.id||"all");crumb=c?.english||"Index";title=c?.title||"전체 색인"}
- else if(path==="/about"){about();crumb="About";title="아카이브 안내"}
- else{active="";crumb="Not found";title="페이지를 찾을 수 없습니다";main.innerHTML=pageHeader("Not found",title,"주소를 확인하거나 개요로 돌아가 주세요.")+'<div class="section"><a href="#/" class="outline">개요로 돌아가기</a></div>'}
+ const [raw,query=""]=(location.hash.slice(1)||"/").split("?",2), path=raw||"/", params=new URLSearchParams(query);
+ let title="아카이브", active="/";
+ if(path==="/"||path==="/all"||cat(path.slice(1))){listing(path,params);title=cat(path.slice(1))?.title||title}
+ else if(path.startsWith("/record/")){let id="";try{id=decodeURIComponent(path.slice(8))}catch{}title=entries.find(e=>e.id===id)?.title||"기록";reader(id,params)}
+ else if(path==="/about"){active="/about";title="소개";about()}
+ else {title="페이지를 찾을 수 없습니다.";active="";notFound(title)}
  document.querySelectorAll("[data-route]").forEach(a=>{const yes=a.dataset.route===active;a.classList.toggle("active",yes);if(yes)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
- $("breadcrumb").textContent=crumb;document.title="Thoughts — "+title;closeMenu();window.scrollTo({top:0,behavior:"instant"});
+ document.title=title+" — Thoughts";window.scrollTo(0,0);
 }
-function updateSearch(){
- const q=$("search-input").value;
- const found=entries.filter(e=>matches(e,q)).sort(byDate).slice(0,30);
- $("search-results").innerHTML=found.length?found.map(e=>'<a class="search-result" href="'+recordURL(e)+'"><small>'+esc(cat(e.category)?.title||"기록")+' · '+esc(e.date||"")+'</small><strong>'+esc(e.title)+'</strong></a>').join(""):empty(entries.length?"검색 결과가 없습니다":"아직 검색할 기록이 없습니다",entries.length?"다른 검색어를 입력해 주세요.":"등록된 기록이 있으면 이곳에서 검색할 수 있습니다.");
-}
-function openSearch(){if(dialog.open)return;dialog.showModal();$("search-input").value="";updateSearch();$("search-input").focus()}
+function openSearch(){if($("filter-query")){$("filter-query").focus();return}location.hash="/all";requestAnimationFrame(()=>{$("filter-query")?.focus()})}
 $("search-launch").addEventListener("click",openSearch);
-$("search-close").addEventListener("click",()=>dialog.close());
-$("search-input").addEventListener("input",updateSearch);
-$("search-results").addEventListener("click",e=>{if(e.target.closest("a"))dialog.close()});
-dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
-document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}if(e.key==="Escape")closeMenu()});
-function setTheme(theme){theme=theme==="dark"?"dark":"light";document.documentElement.dataset.theme=theme;$("theme-text").textContent=theme==="dark"?"라이트 모드":"다크 모드";$("theme-icon").textContent=theme==="dark"?"☼":"◐";$("theme").setAttribute("aria-label",theme==="dark"?"라이트 모드로 전환":"다크 모드로 전환");try{localStorage.setItem("thoughts-theme",theme)}catch{}}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}});
+document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();main.focus()});
+function setTheme(theme){theme=theme==="dark"?"dark":"light";document.documentElement.dataset.theme=theme;const dark=theme==="dark";$("theme").innerHTML=dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 15.3A8.8 8.8 0 0 1 8.7 4a8.7 8.7 0 1 0 11.3 11.3Z"/></svg>';$("theme").setAttribute("aria-label",dark?"라이트 모드로 전환":"다크 모드로 전환");try{localStorage.setItem("thoughts-theme",theme)}catch{}}
 $("theme").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
-function closeMenu(){$("sidebar").classList.remove("open");$("overlay").hidden=true;$("menu").setAttribute("aria-expanded","false");$("menu").setAttribute("aria-label","메뉴 열기")}
-$("menu").addEventListener("click",()=>{if($("sidebar").classList.contains("open"))closeMenu();else{$("sidebar").classList.add("open");$("overlay").hidden=false;$("menu").setAttribute("aria-expanded","true");$("menu").setAttribute("aria-label","메뉴 닫기")}});
-$("overlay").addEventListener("click",closeMenu);
-window.addEventListener("hashchange",route);
-setTheme(document.documentElement.dataset.theme);route();
+window.addEventListener("hashchange",route);setTheme(document.documentElement.dataset.theme);route();
 })();
